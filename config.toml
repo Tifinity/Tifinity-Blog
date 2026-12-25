@@ -39,6 +39,11 @@ preserveTaxonomyNames = true
     url = "/about/"
     weight = 4
 
+  [[menu.main]]
+    name = "配色投票"
+    url = "/color-poll/"
+    weight = 5
+
 [params]
     since = 2019
     author = "Tifinity"

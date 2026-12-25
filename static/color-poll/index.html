@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="只看配色，选一个你最喜欢的。">
+<title>三色投票 · Infinit</title>
+<style>
+:root{color-scheme:light;font:16px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#222323;background:#f7f7f4}
+*{box-sizing:border-box}body{margin:0}main,header{width:min(100% - 40px,960px);margin:auto}header{display:flex;justify-content:space-between;gap:1em;padding:26px 0;border-bottom:1px solid #deded7;font-size:.9rem}a{color:inherit;text-underline-offset:4px}
+main{padding:clamp(32px,6vw,70px) 0 60px}h1{margin:0;font-size:clamp(2rem,6vw,4rem);font-weight:700;line-height:1.12;letter-spacing:-.045em}.lead{margin:12px 0 26px;color:#535451}
+fieldset{border:0;padding:0;margin:0;min-width:0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,20px)}label{display:block;min-width:0;position:relative;cursor:pointer}input{position:absolute;opacity:0;width:1px;height:1px}.card{display:block;padding:6px;border:2px solid transparent;border-radius:20px;background:#fff;box-shadow:0 1px 4px #15151216}.card:hover{border-color:#a8a8a2}input:checked+.card{border-color:#1e2221}input:focus-visible+.card{outline:3px solid #226a78;outline-offset:3px}input:disabled+.card{cursor:default}.swatch{display:block;border-radius:13px;aspect-ratio:4/5}
+.a{background:radial-gradient(ellipse at 89% 12%,#fffdf5 0,transparent 52%),linear-gradient(145deg,#f8f0f0 8%,#f9e6bb 43%,#efaec7 67%,#e780ba 90%)}
+.b{background:radial-gradient(ellipse at 56% 88%,#85e2e5 3%,#45b8c7 20%,transparent 61%),radial-gradient(ellipse at 90% 0%,#8c382b 0,transparent 49%),linear-gradient(150deg,#33201e,#451a17 60%,#1e3032)}
+.c{background:radial-gradient(ellipse at 70% 14%,#fffdf3 0,transparent 55%),linear-gradient(143deg,#f4efe4,#e4dacb 62%,#cbbfb0);box-shadow:inset 0 0 0 1px #1b140c15}
+.key{display:block;text-align:center;font-size:.92rem;font-weight:650;padding:8px 0 3px}.result{display:none;text-align:center;color:#4e534f;font-size:.82rem;padding-bottom:4px}.ready .result{display:block}.actions{margin-top:24px;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}button{border:0;border-radius:999px;background:#242725;color:#fff;padding:11px 22px;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:3px solid #226a78;outline-offset:3px}#status{color:#525550;font-size:.9rem;margin:0}.note{color:#5b5d59;font-size:.85rem;margin-top:14px}@media(max-width:440px){main,header{width:calc(100% - 24px)}.card{border-radius:14px;padding:4px}.swatch{border-radius:9px}}
+</style>
+<header><a href="/">Infinit</a><span>配色投票</span></header>
+<main>
+<h1>你最喜欢哪组配色？</h1>
+<p class="lead">只凭第一眼，选一个你最想留下的颜色。</p>
+<form id="poll">
+<fieldset id="options" disabled aria-label="选一组配色"><div class="cards">
+<label><input type="radio" name="choice" value="a" aria-label="配色 A"><span class="card"><span class="swatch a"></span><span class="key">A</span><span class="result" id="result-a"></span></span></label>
+<label><input type="radio" name="choice" value="b" aria-label="配色 B"><span class="card"><span class="swatch b"></span><span class="key">B</span><span class="result" id="result-b"></span></span></label>
+<label><input type="radio" name="choice" value="c" aria-label="配色 C"><span class="card"><span class="swatch c"></span><span class="key">C</span><span class="result" id="result-c"></span></span></label>
+</div></fieldset>
+<div class="actions"><button type="submit" id="submit" disabled>投出这一票</button><button id="retry" type="button" hidden>重试</button><p id="status" role="status">正在连接投票……</p></div>
+<p class="note">不必登录。同一浏览器限投一票，投完可见汇总。</p>
+</form>
+<noscript>请启用 JavaScript 后参与投票。</noscript>
+</main>
+<script>
+(() => {
+  const api="https://tifinity-color-poll.keenolive4096.chatgpt.site/api/votes", key='infinit.color-poll.v1';
+  const form=document.querySelector('#poll'), opts=document.querySelector('#options'), btn=document.querySelector('#submit'), status=document.querySelector('#status'), retry=document.querySelector('#retry');
+  let voter, selected='';
+  try {
+    voter=localStorage.getItem(key);
+    if(!/^[a-f0-9]{32}$/.test(voter||'')){
+      voter=Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(key,voter);
+    }
+  } catch { status.textContent='请允许此浏览器保存站点数据，再刷新页面。';return; }
+  async function request(init) {
+    const response=await fetch(api+(init?'':'?v='+voter), {...init,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw new Error();
+    const data=await response.json();
+    if(!['a','b','c'].every(k=>Number.isSafeInteger(data.counts?.[k])&&data.counts[k]>=0)||![null,'a','b','c'].includes(data.choice))throw new Error();
+    return data;
+  }
+  function render(data) {
+    retry.hidden=true;
+    if(!data.choice){opts.disabled=false;btn.disabled=!selected;status.textContent='选好后提交。';return;}
+    opts.disabled=true;btn.hidden=true;
+    form.querySelector('input[value="'+data.choice+'"]').checked=true;
+    form.classList.add('ready');
+    const total=Object.values(data.counts).reduce((a,b)=>a+b,0);
+    for(const k of ['a','b','c'])document.querySelector('#result-'+k).textContent=data.counts[k]+' 票 · '+(total?Math.round(data.counts[k]*100/total):0)+'%';
+    status.textContent='你已投给 '+data.choice.toUpperCase()+' · 共 '+total+' 票';
+  }
+  async function load(){
+    retry.hidden=true;btn.disabled=true;opts.disabled=true;status.textContent='正在连接投票……';
+    try{render(await request())}catch{status.textContent='暂时连不上投票服务。';retry.hidden=false;}
+  }
+  retry.addEventListener('click',load);
+  form.addEventListener('change',e=>{selected=e.target.value;btn.disabled=false;});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(btn.disabled||!selected)return;
+    btn.disabled=true;opts.disabled=true;status.textContent='正在提交……';
+    try{render(await request({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voter,choice:selected})}));}
+    catch{status.textContent='未能确认提交，点重试查看。';retry.hidden=false;}
+  });
+  load();
+})();
+</script>
+</html>
