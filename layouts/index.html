@@ -1,0 +1,32 @@
+{{ define "content" }}
+  {{ if eq .Site.Params.home_mode "post" }}
+    {{ partial "home_post.html" . }}
+  {{ else }}
+    <link rel="stylesheet" href="{{ "css/home-tools.css" | relURL }}">
+    {{ partial "home_profile.html" . }}
+
+    <nav class="island-tools" aria-labelledby="island-tools-title">
+      <h2 id="island-tools-title">动森工具箱</h2>
+      <a href="https://tifinity.github.io/acnh-designs/" aria-label="动森我的设计">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8"/>
+          <path d="m9 15 1-4 8.5-8.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L13 14zM16.5 4.5l3 3"/>
+        </svg>
+        我的设计
+      </a>
+      <a href="https://tifinity.github.io/acnh-furniture/" aria-label="动森家具查询">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 10V7a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3M5 18v3m14-3v3"/>
+          <path d="M7 14v-2a2.5 2.5 0 0 0-5 0v3a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-3a2.5 2.5 0 0 0-5 0v2z"/>
+        </svg>
+        家具查询
+      </a>
+      <a href="https://tifinity.github.io/island-designer/" aria-label="动森地图设计">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/>
+        </svg>
+        地图设计
+      </a>
+    </nav>
+  {{ end }}
+{{ end }}
