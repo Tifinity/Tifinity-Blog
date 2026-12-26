@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="920" viewBox="0 0 920 920">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".009 .16" numOctaves="4" seed="82" result="wood"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".004 .012" numOctaves="3" seed="51"/>
+    <feDisplacementMap in="wood" scale="39" xChannelSelector="G" yChannelSelector="R"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .47 0 0 0 0 .2 0 0 0 0 .02 1 0 0 0 -.28"/>
+  </filter>
+</defs>
+<path fill="#fff" d="M0 0H920V920H0Z" filter="url(#grain)"/>
+</svg>
